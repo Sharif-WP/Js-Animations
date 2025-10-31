@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Animation</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: #000;
+            font-family: 'Courier New', monospace;
+            color: #0f0;
+            overflow: hidden;
+        }
+        #typing-container {
+            font-size: 24px;
+            position: relative;
+        }
+        #cursor {
+            display: inline-block;
+            width: 10px;
+            height: 24px;
+            background: #0f0;
+            margin-left: 5px;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div id="typing-container"></div>
+
+    <script>
+        const container = document.getElementById('typing-container');
+        const texts = [
+            "Hello Ssebuguzi Sharif!",
+            "Welcome to JavaScript Animations",
+            "This is a typing effect",
+            "You can customize the text",
+            "Create your own messages!"
+        ];
+        
+        let textIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        let typingSpeed = 100;
+        
+        function type() {
+            const currentText = texts[textIndex];
+            
+            if (isDeleting) {
+                // Deleting text
+                container.innerHTML = currentText.substring(0, charIndex - 1) + '<span id="cursor"></span>';
+                charIndex--;
+                typingSpeed = 50; // Faster when deleting
+            } else {
+                // Typing text
+                container.innerHTML = currentText.substring(0, charIndex + 1) + '<span id="cursor"></span>';
+                charIndex++;
+                typingSpeed = 100;
+            }
+            
+            // Check if we've finished typing the current text
+            if (!isDeleting && charIndex === currentText.length) {
+                // Pause at the end
+                typingSpeed = 1000;
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                // Move to next text
+                isDeleting = false;
+                textIndex = (textIndex + 1) % texts.length;
+                typingSpeed = 500; // Pause before starting next text
+            }
+            
+            setTimeout(type, typingSpeed);
+        }
+        
+        // Start the typing animation
+        type();
+    </script>
+</body>
+</html>

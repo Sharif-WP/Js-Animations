@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Cube</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="cubeCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('cubeCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = 800;
+        canvas.height = 600;
+        
+        // Cube vertices
+        const vertices = [
+            [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+            [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]
+        ];
+        
+        // Cube edges
+        const edges = [
+            [0, 1], [1, 2], [2, 3], [3, 0],
+            [4, 5], [5, 6], [6, 7], [7, 4],
+            [0, 4], [1, 5], [2, 6], [3, 7]
+        ];
+        
+        // Projection parameters
+        const scale = 100;
+        const distance = 5;
+        
+        // Rotation angles
+        let angleX = 0;
+        let angleY = 0;
+        let angleZ = 0;
+        
+        function project(point) {
+            const [x, y, z] = point;
+            
+            // Rotate around X axis
+            const y1 = y * Math.cos(angleX) - z * Math.sin(angleX);
+            const z1 = y * Math.sin(angleX) + z * Math.cos(angleX);
+            
+            // Rotate around Y axis
+            const x2 = x * Math.cos(angleY) + z1 * Math.sin(angleY);
+            const z2 = -x * Math.sin(angleY) + z1 * Math.cos(angleY);
+            
+            // Rotate around Z axis
+            const x3 = x2 * Math.cos(angleZ) - y1 * Math.sin(angleZ);
+            const y3 = x2 * Math.sin(angleZ) + y1 * Math.cos(angleZ);
+            
+            // Perspective projection
+            const factor = distance / (distance + z2);
+            const px = x3 * factor * scale + canvas.width / 2;
+            const py = y3 * factor * scale + canvas.height / 2;
+            
+            return [px, py];
+        }
+        
+        function drawCube() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw edges
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 2;
+            
+            edges.forEach(edge => {
+                const [a, b] = edge;
+                const [x1, y1] = project(vertices[a]);
+                const [x2, y2] = project(vertices[b]);
+                
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+            });
+            
+            // Update rotation angles
+            angleX += 0.01;
+            angleY += 0.008;
+            angleZ += 0.005;
+        }
+        
+        function animate() {
+            drawCube();
+            requestAnimationFrame(animate);
+        }
+        
+        animate();
+    </script>
+</body>
+</html>
